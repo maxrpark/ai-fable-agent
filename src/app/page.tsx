@@ -140,7 +140,8 @@ function BookshelfFallback() {
   );
 }
 
-export default function HomePage() {
+const HomePage = async () => {
+  "use cache";
   return (
     <main className='min-h-screen bg-[#f7f2e7] px-4 py-12 text-[#2c221e] antialiased sm:px-6 lg:px-8'>
       <div className='mx-auto max-w-4xl'>
@@ -165,4 +166,5 @@ export default function HomePage() {
       </div>
     </main>
   );
-}
+};
+export default HomePage;
