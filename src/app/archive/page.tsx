@@ -88,7 +88,7 @@ async function ArchiveContent({ searchParams }: ArchivePageProps) {
           <div className='divide-y divide-[#ebdcc4] rounded-2xl border border-[#ded1b6] bg-[#fdfaf3] shadow-sm'>
             {stories.map((story) => (
               <article
-                key={story.id}
+                key={story.slug}
                 className='group flex flex-col sm:flex-row sm:items-center justify-between p-6 sm:p-8 transition hover:bg-[#f8f2e4]'
               >
                 <div className='max-w-xl'>
@@ -104,7 +104,9 @@ async function ArchiveContent({ searchParams }: ArchivePageProps) {
                   </div>
 
                   <h2 className='mt-1 font-serif text-xl font-bold text-[#2b1f1a] group-hover:text-[#5c3c28] transition'>
-                    <Link href={`/story/${story.id}`}>{story.fableTitle}</Link>
+                    <Link href={`/story/${story.slug}`}>
+                      {story.fableTitle}
+                    </Link>
                   </h2>
 
                   <p className='mt-2 font-serif text-sm leading-relaxed text-[#5a4639] line-clamp-2 italic'>
@@ -123,7 +125,7 @@ async function ArchiveContent({ searchParams }: ArchivePageProps) {
                     {story.pages?.length || 0} Chapters
                   </span> */}
                   <Link
-                    href={`/story/${story.id}`}
+                    href={`/story/${story.slug}`}
                     className='rounded-lg bg-[#5c3c28] px-4 py-2 font-serif text-xs font-bold text-[#f7f2e7] shadow-sm transition hover:bg-[#432919]'
                   >
                     Read Tale →
