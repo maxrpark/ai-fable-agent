@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className='mt-20 w-full border-t border-[#ded1b6] bg-[#fdfaf3] py-10 text-xs text-[#7a6456]'>
       <div className='mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 px-4 lg:px-0 sm:px-6 sm:flex-row'>
         <div className='flex flex-col sm:flex-row items-center gap-2 sm:gap-4 font-serif'>
-          <p>© 2026 The Financial Fables.</p>
+          <p>© 2026 Capital Tales.</p>
           <span className='hidden sm:inline text-[#d9caba]'>•</span>
           <span className='italic text-[#9c897b]'>
             Market movements as children’s allegories.

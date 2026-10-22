@@ -8,11 +8,8 @@ export async function GET(request: Request) {
   const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
 
-  if (
-    process.env.NODE_ENV === "production" &&
-    cronSecret &&
-    authHeader !== `Bearer ${cronSecret}`
-  ) {
+  // Block unauthorized requests: requires valid CRON_SECRET and Bearer header
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

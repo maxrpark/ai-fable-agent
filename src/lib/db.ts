@@ -2,14 +2,18 @@ import { createClient } from "@libsql/client";
 import path from "path";
 
 const resolvedPath = path.resolve(process.cwd(), "stories.db");
-const dbUrl = process.env.DATABASE_URL || `file:${resolvedPath}`;
+const dbUrl =
+  process.env.TURSO_DATABASE_URL ||
+  process.env.DATABASE_URL ||
+  `file:${resolvedPath}`;
+const authToken = process.env.TURSO_AUTH_TOKEN;
 
-console.log("[Database] Connecting to SQLite at:", dbUrl);
+console.log("[Database] Connecting to database at:", dbUrl);
 
 const db = createClient({
   url: dbUrl,
+  authToken: authToken,
 });
-
 export interface StoryPage {
   pageNumber: number;
   text: string;

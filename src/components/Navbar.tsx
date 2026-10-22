@@ -8,7 +8,7 @@ export default function Navbar() {
           href='/'
           className='group flex items-baseline gap-2 font-serif text-lg font-bold tracking-tight text-[#2b1f1a] transition hover:opacity-90'
         >
-          <span>The Financial Fables</span>
+          <span>Capital Tales</span>
           <span className='text-xs font-normal italic text-[#8c654b]'>
             Bedtime Anthology
           </span>

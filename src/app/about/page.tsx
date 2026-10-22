@@ -38,8 +38,8 @@ export default function AboutPage() {
             </p>
 
             <p>
-              <em>The Financial Fables</em> was born to translate fast-moving
-              market headlines into calm, illustrated bedtime allegories in the
+              <em>Capital Tales</em> was born to translate fast-moving market
+              headlines into calm, illustrated bedtime allegories in the
               tradition of classic storybooks like <em>Frog and Toad</em> and
               Beatrix Potter.
             </p>

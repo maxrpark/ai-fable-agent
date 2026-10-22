@@ -1,10 +1,33 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
 import { getStoryBySlug } from "@/lib/db";
+import { generateStoryMetaData } from "@/utils/generateMetaData";
 
 interface StoryPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: StoryPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  if (!slug) return {};
+
+  const story = await getStoryBySlug(slug);
+  if (!story) return {};
+
+  const excerpt =
+    story.pages?.[0]?.text?.slice(0, 160) ||
+    `A financial bedtime fable: ${story.moral}`;
+
+  return generateStoryMetaData({
+    title: story.fableTitle,
+    description: excerpt,
+    slug: story.slug || slug,
+    tags: story.tags,
+  });
 }
 
 async function StoryContent({ params }: StoryPageProps) {
@@ -32,7 +55,7 @@ async function StoryContent({ params }: StoryPageProps) {
         </Link>
       </div>
 
-      {/* Storybook Outer Card aligned to max-w-4xl */}
+      {/* Storybook Outer Card */}
       <article className='rounded-2xl border border-[#ded1b6] bg-[#fdfaf3] p-8 shadow-sm sm:p-14'>
         <header className='text-center'>
           <span className='font-serif text-[11px] font-bold uppercase tracking-[0.2em] text-[#8c654b]'>
@@ -59,7 +82,7 @@ async function StoryContent({ params }: StoryPageProps) {
           <div className='mx-auto mt-6 h-px w-16 bg-[#d9caba]' />
         </header>
 
-        {/* Inner prose container constrained to max-w-2xl for optimal line length */}
+        {/* Inner prose container constrained to max-w-2xl */}
         <div className='mx-auto mt-10 max-w-2xl space-y-10'>
           {story.pages.map((chapter, index) => {
             const text = chapter.text;
@@ -68,14 +91,12 @@ async function StoryContent({ params }: StoryPageProps) {
 
             return (
               <section key={chapter.pageNumber} className='relative'>
-                {/* Chapter Subheading */}
                 {chapter.imagePrompt && (
                   <h2 className='mb-4 text-center font-serif text-xs font-bold uppercase tracking-widest text-[#7a5944]'>
                     ~ {chapter.imagePrompt} ~
                   </h2>
                 )}
 
-                {/* Narrative Body with Drop Cap on First Paragraph */}
                 <div className='font-serif text-lg leading-relaxed text-[#382b24] sm:text-xl'>
                   {index === 0 ? (
                     <p className='leading-relaxed'>
@@ -89,7 +110,6 @@ async function StoryContent({ params }: StoryPageProps) {
                   )}
                 </div>
 
-                {/* Vintage Chapter Ornament Divider */}
                 {index < story.pages.length - 1 && (
                   <div className='my-10 flex items-center justify-center gap-3 text-[#bfaea0]'>
                     <span className='h-px w-12 bg-[#ded1b6]' />
@@ -102,7 +122,7 @@ async function StoryContent({ params }: StoryPageProps) {
           })}
         </div>
 
-        {/* The Bedtime Moral Box constrained to max-w-2xl */}
+        {/* The Bedtime Moral Box */}
         <div className='mx-auto mt-14 max-w-2xl rounded-xl border border-[#d8c7a8] bg-[#f5ebd7]/50 p-6 text-center sm:p-8'>
           <span className='font-serif text-xs font-bold uppercase tracking-widest text-[#7a5944]'>
             The Bedtime Moral

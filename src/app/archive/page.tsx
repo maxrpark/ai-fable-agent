@@ -119,9 +119,9 @@ async function ArchiveContent({ searchParams }: ArchivePageProps) {
                 </div>
 
                 <div className='mt-4 sm:mt-0 flex sm:flex-col items-end gap-2 shrink-0'>
-                  <span className='font-serif text-[11px] text-[#9c897b]'>
+                  {/* <span className='font-serif text-[11px] text-[#9c897b]'>
                     {story.pages?.length || 0} Chapters
-                  </span>
+                  </span> */}
                   <Link
                     href={`/story/${story.id}`}
                     className='rounded-lg bg-[#5c3c28] px-4 py-2 font-serif text-xs font-bold text-[#f7f2e7] shadow-sm transition hover:bg-[#432919]'
