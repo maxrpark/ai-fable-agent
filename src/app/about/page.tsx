@@ -3,7 +3,7 @@ import { ExternalLink } from "lucide-react";
 
 export default function AboutPage() {
   return (
-    <main className='min-h-screen bg-[#f7f2e7] px-4 py-10 text-[#2c221e] antialiased sm:px-6 lg:px-8 sm:py-14'>
+    <main className='min-h-screen bg-[#f7f2e7] px-4 py-10 text-[#2c221e] antialiased sm:px-6 lg:px-0 sm:py-14'>
       <div className='mx-auto max-w-4xl'>
         <div className='mb-6'>
           <Link

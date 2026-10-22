@@ -32,7 +32,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
 
   return (
     <main className='min-h-screen bg-[#f7f2e7] text-[#2c221e] antialiased selection:bg-[#e8dcbf]'>
-      <div className='mx-auto max-w-4xl px-4 py-12 sm:px-6'>
+      <div className='mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-0'>
         <div className='mb-10 text-center'>
           <span className='font-serif text-xs font-bold uppercase tracking-[0.25em] text-[#8c654b]'>
             Anthology & Topics
