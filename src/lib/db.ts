@@ -1,5 +1,6 @@
 import { createClient } from "@libsql/client";
 import path from "path";
+import { cache } from "react";
 
 const resolvedPath = path.resolve(process.cwd(), "stories.db");
 const dbUrl =
@@ -14,6 +15,7 @@ const db = createClient({
   url: dbUrl,
   authToken: authToken,
 });
+
 export interface StoryPage {
   pageNumber: number;
   text: string;
@@ -139,88 +141,87 @@ function parseJsonArray<T>(raw: unknown): T[] {
   }
 }
 
-export async function getRecentStories(
-  limit: number = 50,
-  tag?: string,
-): Promise<StoryRecord[]> {
-  await initDb();
+export const getRecentStories = cache(
+  async (limit: number = 50, tag?: string): Promise<StoryRecord[]> => {
+    await initDb();
 
-  const query = tag
-    ? `SELECT * FROM stories WHERE tagsJson LIKE ? ORDER BY id DESC LIMIT ?`
-    : `SELECT * FROM stories ORDER BY id DESC LIMIT ?`;
+    const query = tag
+      ? `SELECT * FROM stories WHERE tagsJson LIKE ? ORDER BY id DESC LIMIT ?`
+      : `SELECT * FROM stories ORDER BY id DESC LIMIT ?`;
 
-  const args = tag ? [`%"${tag}"%`, limit] : [limit];
+    const args = tag ? [`%"${tag}"%`, limit] : [limit];
 
-  const result = await db.execute({
-    sql: query,
-    args,
-  });
+    const result = await db.execute({
+      sql: query,
+      args,
+    });
 
-  return result.rows.map((row) => ({
-    id: Number(row.id),
-    headline: String(row.headline || ""),
-    slug: String(row.slug || row.id),
-    originalTopic: String(row.originalTopic || ""),
-    fableTitle: String(row.fableTitle || ""),
-    moral: String(row.moral || ""),
-    sourceUrl: row.sourceUrl ? String(row.sourceUrl) : undefined,
-    pages: parseJsonArray<StoryPage>(row.pagesJson),
-    tags: parseJsonArray<string>(row.tagsJson),
-    createdAt: row.createdAt ? String(row.createdAt) : undefined,
-  }));
-}
+    return result.rows.map((row) => ({
+      id: Number(row.id),
+      headline: String(row.headline || ""),
+      slug: String(row.slug || row.id),
+      originalTopic: String(row.originalTopic || ""),
+      fableTitle: String(row.fableTitle || ""),
+      moral: String(row.moral || ""),
+      sourceUrl: row.sourceUrl ? String(row.sourceUrl) : undefined,
+      pages: parseJsonArray<StoryPage>(row.pagesJson),
+      tags: parseJsonArray<string>(row.tagsJson),
+      createdAt: row.createdAt ? String(row.createdAt) : undefined,
+    }));
+  },
+);
 
-export async function getPaginatedStories(
-  options?: PaginationOptions,
-): Promise<PaginatedStoriesResult> {
-  await initDb();
+export const getPaginatedStories = cache(
+  async (options?: PaginationOptions): Promise<PaginatedStoriesResult> => {
+    await initDb();
 
-  const page = Math.max(1, options?.page ?? 1);
-  const limit = Math.max(1, options?.limit ?? 30);
-  const tag = options?.tag;
-  const offset = (page - 1) * limit;
+    const page = Math.max(1, options?.page ?? 1);
+    const limit = Math.max(1, options?.limit ?? 30);
+    const tag = options?.tag;
+    const offset = (page - 1) * limit;
 
-  const countSql = tag
-    ? `SELECT COUNT(*) as count FROM stories WHERE tagsJson LIKE ?`
-    : `SELECT COUNT(*) as count FROM stories`;
-  const countArgs = tag ? [`%"${tag}"%`] : [];
+    const countSql = tag
+      ? `SELECT COUNT(*) as count FROM stories WHERE tagsJson LIKE ?`
+      : `SELECT COUNT(*) as count FROM stories`;
+    const countArgs = tag ? [`%"${tag}"%`] : [];
 
-  const countResult = await db.execute({ sql: countSql, args: countArgs });
-  const total = Number(countResult.rows[0]?.count ?? 0);
-  const totalPages = Math.ceil(total / limit);
+    const countResult = await db.execute({ sql: countSql, args: countArgs });
+    const total = Number(countResult.rows[0]?.count ?? 0);
+    const totalPages = Math.ceil(total / limit);
 
-  const dataSql = tag
-    ? `SELECT * FROM stories WHERE tagsJson LIKE ? ORDER BY id DESC LIMIT ? OFFSET ?`
-    : `SELECT * FROM stories ORDER BY id DESC LIMIT ? OFFSET ?`;
-  const dataArgs = tag ? [`%"${tag}"%`, limit, offset] : [limit, offset];
+    const dataSql = tag
+      ? `SELECT * FROM stories WHERE tagsJson LIKE ? ORDER BY id DESC LIMIT ? OFFSET ?`
+      : `SELECT * FROM stories ORDER BY id DESC LIMIT ? OFFSET ?`;
+    const dataArgs = tag ? [`%"${tag}"%`, limit, offset] : [limit, offset];
 
-  const dataResult = await db.execute({ sql: dataSql, args: dataArgs });
+    const dataResult = await db.execute({ sql: dataSql, args: dataArgs });
 
-  const stories = dataResult.rows.map((row) => ({
-    id: Number(row.id),
-    headline: String(row.headline || ""),
-    slug: String(row.slug || row.id),
-    originalTopic: String(row.originalTopic || ""),
-    fableTitle: String(row.fableTitle || ""),
-    moral: String(row.moral || ""),
-    sourceUrl: row.sourceUrl ? String(row.sourceUrl) : undefined,
-    pages: parseJsonArray<StoryPage>(row.pagesJson),
-    tags: parseJsonArray<string>(row.tagsJson),
-    createdAt: row.createdAt ? String(row.createdAt) : undefined,
-  }));
+    const stories = dataResult.rows.map((row) => ({
+      id: Number(row.id),
+      headline: String(row.headline || ""),
+      slug: String(row.slug || row.id),
+      originalTopic: String(row.originalTopic || ""),
+      fableTitle: String(row.fableTitle || ""),
+      moral: String(row.moral || ""),
+      sourceUrl: row.sourceUrl ? String(row.sourceUrl) : undefined,
+      pages: parseJsonArray<StoryPage>(row.pagesJson),
+      tags: parseJsonArray<string>(row.tagsJson),
+      createdAt: row.createdAt ? String(row.createdAt) : undefined,
+    }));
 
-  return {
-    stories,
-    pagination: {
-      total,
-      page,
-      limit,
-      totalPages,
-    },
-  };
-}
+    return {
+      stories,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages,
+      },
+    };
+  },
+);
 
-export async function getAllTags(): Promise<string[]> {
+export const getAllTags = cache(async (): Promise<string[]> => {
   await initDb();
 
   const result = await db.execute(
@@ -234,32 +235,31 @@ export async function getAllTags(): Promise<string[]> {
   }
 
   return Array.from(tagSet).sort();
-}
+});
 
-export async function getStoryBySlug(
-  slugOrId: string,
-): Promise<StoryRecord | null> {
-  await initDb();
+export const getStoryBySlug = cache(
+  async (slugOrId: string): Promise<StoryRecord | null> => {
+    await initDb();
 
-  // Look up by slug first, fallback to numeric id for backwards compatibility
-  const result = await db.execute({
-    sql: `SELECT * FROM stories WHERE slug = ? OR id = ? LIMIT 1`,
-    args: [slugOrId, slugOrId],
-  });
+    const result = await db.execute({
+      sql: `SELECT * FROM stories WHERE slug = ? OR id = ? LIMIT 1`,
+      args: [slugOrId, slugOrId],
+    });
 
-  if (result.rows.length === 0) return null;
+    if (result.rows.length === 0) return null;
 
-  const row = result.rows[0];
-  return {
-    id: Number(row.id),
-    headline: String(row.headline || ""),
-    slug: String(row.slug || row.id),
-    originalTopic: String(row.originalTopic || ""),
-    fableTitle: String(row.fableTitle || ""),
-    moral: String(row.moral || ""),
-    sourceUrl: row.sourceUrl ? String(row.sourceUrl) : undefined,
-    pages: parseJsonArray<StoryPage>(row.pagesJson),
-    tags: parseJsonArray<string>(row.tagsJson),
-    createdAt: row.createdAt ? String(row.createdAt) : undefined,
-  };
-}
+    const row = result.rows[0];
+    return {
+      id: Number(row.id),
+      headline: String(row.headline || ""),
+      slug: String(row.slug || row.id),
+      originalTopic: String(row.originalTopic || ""),
+      fableTitle: String(row.fableTitle || ""),
+      moral: String(row.moral || ""),
+      sourceUrl: row.sourceUrl ? String(row.sourceUrl) : undefined,
+      pages: parseJsonArray<StoryPage>(row.pagesJson),
+      tags: parseJsonArray<string>(row.tagsJson),
+      createdAt: row.createdAt ? String(row.createdAt) : undefined,
+    };
+  },
+);
