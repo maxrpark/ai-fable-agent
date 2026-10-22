@@ -142,7 +142,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
           </div>
         </article>
 
-        {/* Real-World Market Footnote */}
+        {/*  Real-World Market Footnote */}
         <footer className='mt-10 rounded-xl border border-[#e4d9c3] bg-[#fbf8f1] p-6 text-xs text-[#6e5647]'>
           <div className='font-bold uppercase tracking-wider text-[#543b2d]'>
             The Real Market Story Behind This Fable
